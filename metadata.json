@@ -1,0 +1,6 @@
+{
+  "name": "بيت الملاحظة",
+  "description": "لعبة ملاحظة ثلاثية الأبعاد محلية بالكامل بأسلوب PS1 داخل منزل من ٦ غرف مع أكثر من ٣٠ تغييراً غريباً.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

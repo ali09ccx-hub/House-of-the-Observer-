@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>بيت الملاحظة</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- واجهة اللعب الرئيسية (HUD) -->
+  <div id="hud" class="hud hidden" aria-hidden="true">
+    <div class="hud-top">
+      <div class="hud-right-group">
+        <button id="menu-btn" class="hud-menu-btn" type="button" aria-label="قائمة اللعبة">☰ القائمة</button>
+        <div class="day-badge" id="day-badge">اليوم ١ / ١٠</div>
+      </div>
+      <div class="rule-hint" id="rule-hint">
+        طبيعي: الباب الأمامي &nbsp;|&nbsp; تغيير: الباب الخلفي
+      </div>
+    </div>
+
+    <div class="crosshair" aria-hidden="true"></div>
+
+    <!-- عصا التحكم الثابتة في أسفل اليسار -->
+    <div id="joystick-zone" class="joystick-zone" aria-label="عصا الحركة الثابتة">
+      <div id="joystick-base" class="joystick-base">
+        <div class="joystick-ring"></div>
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- منطقة السحب الثابتة في اليمين للنظر -->
+    <div id="look-zone" class="look-zone" aria-label="منطقة النظر">
+      <span class="look-hint">اسحب هنا للنظر</span>
+    </div>
+  </div>
+
+  <!-- طبقة الانتقال المتحركة بين الأيام -->
+  <div id="transition-overlay" class="transition-overlay hidden">
+    <div id="transition-box" class="transition-box">
+      <div id="transition-title" class="transition-title"></div>
+      <div id="transition-sub" class="transition-sub"></div>
+    </div>
+  </div>
+
+  <!-- شاشة البداية المتحركة -->
+  <div id="start-screen" class="modal-screen">
+    <div class="modal-card animated-card">
+      <div class="emblem-badge">
+        <span class="emblem-dot"></span>
+        <span>بيت الملاحظة — أسلوب PS1 (محلي بالكامل)</span>
+      </div>
+      <h1 class="game-title">بيت الملاحظة</h1>
+      <p class="game-desc">
+        تفقد الغرف الست جيداً: غرفة الجلوس، المطبخ، الممر، غرفة النوم، الحمام، وغرفة المكتب.
+        <br />
+        اليوم الأول <strong>طبيعي دائماً</strong>. إن لاحظت أي تغيير (أو تغيّر صوت جهاز الأغاني!) اخرج من <strong>الباب الخلفي</strong>، وإلا فاعبر من <strong>الباب الأمامي</strong>.
+      </p>
+      <div class="controls-summary">
+        <span>الهاتف: عصا ثابتة باليسار + سحب باليمين</span>
+        <span>الكمبيوتر: WASD + الفأرة</span>
+      </div>
+      <div class="menu-actions">
+        <button id="start-btn" class="primary-btn" type="button">ابدأ اللعب</button>
+        <button id="guide-btn" class="secondary-btn" type="button">دليل القواعد والتغييرات</button>
+      </div>
+      <p class="local-badge">يعمل بدون إنترنت • ٣٢ تغييراً متنوعاً</p>
+    </div>
+  </div>
+
+  <!-- نافذة دليل القواعد المتحركة -->
+  <div id="guide-modal" class="modal-screen hidden">
+    <div class="modal-card animated-card guide-card">
+      <h2 class="modal-subtitle">قواعد بيت الملاحظة</h2>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <strong>١. اليوم الأول مرجعك</strong>
+          <span>احفظ تفاصيل الغرف الست والموسيقى الهادئة في اليوم ١.</span>
+        </div>
+        <div class="guide-item">
+          <strong>٢. من اليوم ٢ إلى ١٠</strong>
+          <span>احتمال ٥٠٪ أن يكون البيت طبيعياً أو يحتوي تغييراً واحداً غير مكرر.</span>
+        </div>
+        <div class="guide-item">
+          <strong>٣. أنواع التغييرات (٣٢)</strong>
+          <span>تغييرات سهلة، دقيقة وصعبة، مضحكة (كشريط «زلمة»)، ومخيفة!</span>
+        </div>
+        <div class="guide-item">
+          <strong>٤. البابان والختم</strong>
+          <span>طبيعي ← الأمامي | تغيير ← الخلفي. أتمم اليوم ١٠ للفوز!</span>
+        </div>
+      </div>
+      <button id="close-guide-btn" class="primary-btn" type="button">فهمت، لنرجع</button>
+    </div>
+  </div>
+
+  <!-- قائمة الإيقاف المؤقت والإعدادات المتحركة (Menu) -->
+  <div id="pause-menu" class="modal-screen hidden">
+    <div class="modal-card animated-card pause-card">
+      <h2 class="modal-subtitle">قائمة اللعبة</h2>
+      <div class="settings-panel">
+        <div class="setting-row">
+          <label for="volume-slider">مستوى الصوت</label>
+          <input id="volume-slider" type="range" min="0" max="100" value="85" />
+          <button id="mute-btn" class="chip-btn active" type="button">مفعّل</button>
+        </div>
+        <div class="setting-row">
+          <span>حساسية النظر</span>
+          <div class="sens-group">
+            <button class="chip-btn sens-btn" data-sens="0.65" type="button">هادئة</button>
+            <button class="chip-btn sens-btn active" data-sens="1.0" type="button">متوسطة</button>
+            <button class="chip-btn sens-btn" data-sens="1.45" type="button">سريعة</button>
+          </div>
+        </div>
+      </div>
+      <div class="menu-actions vertical">
+        <button id="resume-btn" class="primary-btn" type="button">استئناف اللعب</button>
+        <button id="restart-run-btn" class="secondary-btn" type="button">إعادة من اليوم ١</button>
+        <button id="back-home-btn" class="secondary-btn danger-outline" type="button">القائمة الرئيسية</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شاشة الفوز المتحركة -->
+  <div id="victory-screen" class="modal-screen hidden">
+    <div class="modal-card animated-card victory-card">
+      <div class="emblem-badge victory-badge">
+        <span id="victory-rank-tag">اكتملت الأيام العشرة</span>
+      </div>
+      <h1 class="game-title">لقد ختمت اللعبة!</h1>
+      <p class="game-desc" id="victory-desc"></p>
+      <div class="controls-summary" id="victory-stats"></div>
+      <div class="menu-actions">
+        <button id="restart-btn" class="primary-btn" type="button">العب مجدداً</button>
+        <button id="victory-home-btn" class="secondary-btn" type="button">القائمة الرئيسية</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/three-local.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
